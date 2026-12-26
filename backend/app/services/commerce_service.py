@@ -781,22 +781,43 @@ def update_order_simulation(order: Order) -> None:
 # ============================================================
 # TRACK ORDER
 # ============================================================
+def get_user_order_by_reference(
+    db: Session,
+    user: User,
+    order_reference: str,
+):
+    """Resolve a full order ID or its displayed short reference."""
 
+    reference = order_reference.strip().lstrip("#").lower()
+
+    if not reference:
+        return None
+
+    orders = (
+        db.query(Order)
+        .options(selectinload(Order.items))
+        .filter(Order.user_id == user.id)
+        .all()
+    )
+
+    matches = [
+        order for order in orders
+        if str(order.id).lower() == reference
+        or str(order.id).lower().endswith(reference)
+    ]
+
+    # Never guess if a short reference is ambiguous.
+    if len(matches) != 1:
+        return None
+
+    return matches[0]
 def track_order(
     db: Session,
     user: User,
     order_id: str,
 ) -> OrderTrackingResponse:
 
-    order = (
-        db.query(Order)
-        .options(selectinload(Order.items))
-        .filter(
-            Order.id == order_id,
-            Order.user_id == user.id,
-        )
-        .first()
-    )
+    order = get_user_order_by_reference(db, user, order_id)
 
     if order is None:
         raise HTTPException(
@@ -852,15 +873,7 @@ def cancel_order(
     order_id: str,
 ) -> OrderTrackingResponse:
 
-    order = (
-        db.query(Order)
-        .options(selectinload(Order.items))
-        .filter(
-            Order.id == order_id,
-            Order.user_id == user.id,
-        )
-        .first()
-    )
+    order = get_user_order_by_reference(db, user, order_id)
 
     if order is None:
         raise HTTPException(
@@ -868,10 +881,10 @@ def cancel_order(
             detail="Order not found",
         )
 
-    if order.status != "PLACED":
-        raise HTTPException(
-            status_code=400,
-            detail="Order cannot be cancelled in its current status",
+    if str(order.status).upper() not in {"PLACED", "ACCEPTED"}:
+       raise HTTPException(
+          status_code=400,
+          detail=f"Order cannot be cancelled in its current status: {order.status}",
         )
 
     try:
