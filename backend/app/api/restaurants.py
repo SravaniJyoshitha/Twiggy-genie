@@ -28,6 +28,8 @@ def get_restaurants(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     veg_only: bool = False,
+    nonveg_only: bool = False,
+    eggetarian_only: bool = False,
     max_eta_minutes: int | None = None,
 
 
@@ -39,6 +41,8 @@ def get_restaurants(
         price_band=price_band,
         is_open=is_open,
         veg_only=veg_only,
+        nonveg_only=nonveg_only,
+        eggetarian_only=eggetarian_only,
         max_eta_minutes=max_eta_minutes,
     )
     return search_restaurants(db, current_user, request)

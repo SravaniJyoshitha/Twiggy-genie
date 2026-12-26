@@ -37,6 +37,8 @@ class RestaurantSearchRequest(BaseModel):
     price_band: int | None = Field(default=None, ge=1, le=4)
     is_open: bool = True
     veg_only: bool = False
+    nonveg_only: bool = False
+    eggetarian_only: bool = False
     max_eta_minutes: int | None = Field(default=None, ge=1, le=300)
 
 

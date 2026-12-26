@@ -57,6 +57,12 @@ IMPORTANT TOOL EXECUTION RULES:
 - Do not claim that an ETA is within the limit unless the tool
   result confirms it.
 - Never invent restaurant names, ratings, prices, or ETAs.
+- Vegetarian request: use veg_only=true.
+- Eggetarian request: use eggetarian_only=true.
+- Non-vegetarian request: use nonveg_only=true.
+- These are three separate categories. Never combine their filters.
+- Never return generic restaurants when a dietary category
+  was explicitly requested.
 
 3. ORDER INTENT
 - Treat explicit requests such as "order", "get me", "I need",

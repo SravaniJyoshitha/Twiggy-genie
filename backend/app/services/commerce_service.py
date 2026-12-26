@@ -349,6 +349,24 @@ def search_restaurants(
             )
             .exists()
         )
+    if request.nonveg_only:
+        statement = statement.where(
+            select(Dish.id)
+            .where(
+                Dish.restaurant_id == Restaurant.id,
+                Dish.veg_type == "nonveg",
+            )
+            .exists()
+        )
+    if request.eggetarian_only:
+        statement = statement.where(
+           select(Dish.id)
+           .where(
+               Dish.restaurant_id == Restaurant.id,
+               Dish.veg_type == "egg",
+            )
+            .exists()
+       )
 
     statement = statement.order_by(
         Restaurant.rating.desc(),
