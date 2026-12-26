@@ -1,4 +1,5 @@
 import json
+import os
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator, Callable
 
@@ -11,7 +12,10 @@ from mcp.client.streamable_http import (
 )
 
 
-MCP_URL = "http://127.0.0.1:8000/mcp"
+MCP_URL = os.getenv(
+    "MCP_URL",
+    "http://127.0.0.1:8000/mcp"
+).rstrip("/")
 
 
 def build_args_schema(tool: Any) -> type:
