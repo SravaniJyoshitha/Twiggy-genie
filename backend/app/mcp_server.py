@@ -1,5 +1,6 @@
 
 
+
 from contextlib import contextmanager
 from typing import Iterator
 
@@ -249,6 +250,12 @@ def cancel_order(
 
 mcp_http_app = mcp.streamable_http_app(
     streamable_http_path="/mcp",
+
+    # Serverless-compatible MCP transport:
+    stateless_http=True,
+    json_response=True,
+
+    # Keep existing transport security:
     transport_security=TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
         validate_host=True,
