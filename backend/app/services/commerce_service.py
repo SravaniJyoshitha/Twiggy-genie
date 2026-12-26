@@ -751,23 +751,31 @@ def place_order(
 # ORDER STATUS SIMULATOR
 # ============================================================
 
-def update_order_simulation(order: Order) -> None:
-
+def update_order_simulation(order: Order) -> int:
     if order.status.upper() in {"CANCELLED", "DELIVERED"}:
-        return
+        return 0 if order.status.upper() == "DELIVERED" else order.eta_minutes
 
     now = datetime.now(timezone.utc)
 
-    elapsed_seconds = (
-        now - order.created_at
-    ).total_seconds()
+    created_at = order.created_at
+    if created_at.tzinfo is None:
+        created_at = created_at.replace(tzinfo=timezone.utc)
+
+    elapsed_seconds = max(
+        0,
+        (now - created_at).total_seconds(),
+    )
 
     total_seconds = order.eta_minutes * 60
+    remaining_seconds = max(0, total_seconds - elapsed_seconds)
+
+    remaining_eta = int((remaining_seconds + 59) // 60)
 
     progress = elapsed_seconds / total_seconds
 
     if progress >= 1:
         order.status = "DELIVERED"
+        remaining_eta = 0
     elif progress >= 0.6:
         order.status = "OUT_FOR_DELIVERY"
     elif progress >= 0.1:
@@ -776,6 +784,8 @@ def update_order_simulation(order: Order) -> None:
         order.status = "ACCEPTED"
     else:
         order.status = "PLACED"
+
+    return remaining_eta
 
 
 # ============================================================
@@ -833,7 +843,7 @@ def track_order(
             detail="Restaurant not found",
         )
 
-    update_order_simulation(order)
+    remaining_eta = update_order_simulation(order)
 
     db.commit()
     db.refresh(order)
@@ -855,7 +865,7 @@ def track_order(
         ],
         subtotal=order.subtotal,
         total_amount=order.total_amount,
-        eta_minutes=order.eta_minutes,
+        eta_minutes=remaining_eta,
         item_count=sum(
             item.quantity
             for item in order.items
