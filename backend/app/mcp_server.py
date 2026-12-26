@@ -1,4 +1,5 @@
 
+
 from contextlib import contextmanager
 from typing import Iterator
 
@@ -8,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from mcp.server.mcpserver import MCPServer, Context
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.transport_security import TransportSecuritySettings
 
 from app.core.database import SessionLocal
 from app.core.auth import get_current_user
@@ -247,4 +249,19 @@ def cancel_order(
 
 mcp_http_app = mcp.streamable_http_app(
     streamable_http_path="/mcp",
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        validate_host=True,
+        validate_origin=True,
+        allowed_hosts=[
+            "twiggy-genie-lilac-rho.vercel.app",
+            "127.0.0.1:8000",
+            "localhost:8000",
+        ],
+        allowed_origins=[
+            "https://twiggy-genie-lilac-rho.vercel.app",
+            "http://127.0.0.1:8000",
+            "http://localhost:8000",
+        ],
+    ),
 )
