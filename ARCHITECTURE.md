@@ -406,38 +406,22 @@ The principal data areas are:
 
 
 
-\### Conceptual Entity Relationships
-
-
+### Conceptual Entity Relationships
 
 ```mermaid
-
 erDiagram
-
-&#x20;   USERS ||--o{ AUTH\_TOKENS : authenticates
-
-&#x20;   USERS ||--o{ CARTS : owns
-
-&#x20;   USERS ||--o{ ORDERS : places
-
-&#x20;   RESTAURANTS ||--o{ DISHES : offers
-
-&#x20;   CARTS ||--o{ CART\_ITEMS : contains
-
-&#x20;   DISHES ||--o{ CART\_ITEMS : selected\_as
-
-&#x20;   ORDERS ||--o{ ORDER\_ITEMS : contains
-
-&#x20;   DISHES ||--o{ ORDER\_ITEMS : ordered\_as
-
-&#x20;   RESTAURANTS ||--o{ ORDERS : fulfils
-
-&#x20;   USERS ||--o{ GROUP\_ORDERS : creates
-
-&#x20;   GROUP\_ORDERS ||--o{ GROUP\_ORDER\_MEMBERS : includes
-
+    USERS ||--o{ AUTH_TOKENS : authenticates
+    USERS ||--o{ CARTS : owns
+    USERS ||--o{ ORDERS : places
+    RESTAURANTS ||--o{ DISHES : offers
+    RESTAURANTS ||--o{ ORDERS : fulfils
+    CARTS ||--o{ CART_ITEMS : contains
+    DISHES ||--o{ CART_ITEMS : selected_as
+    ORDERS ||--o{ ORDER_ITEMS : contains
+    DISHES ||--o{ ORDER_ITEMS : ordered_as
+    USERS ||--o{ GROUP_ORDERS : creates
+    GROUP_ORDERS ||--o{ GROUP_ORDER_MEMBERS : includes
 ```
-
 
 
 This is a conceptual view of the principal entities, not a replacement for the actual SQLAlchemy models and Alembic migrations.
