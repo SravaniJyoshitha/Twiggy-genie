@@ -100,7 +100,10 @@ async def authenticated_mcp_tools(
         "Authorization": f"Bearer {token}",
     }
 
-    async with httpx2.AsyncClient(headers=headers) as http_client:
+    async with httpx2.AsyncClient(
+         headers=headers,
+         timeout=httpx2.Timeout(20.0, connect=8.0),
+    ) as http_client:
         async with streamable_http_client(
             MCP_URL,
             http_client=http_client,
@@ -186,7 +189,10 @@ async def call_authenticated_mcp_tool(
         "Authorization": f"Bearer {token}",
     }
 
-    async with httpx2.AsyncClient(headers=headers) as http_client:
+    async with httpx2.AsyncClient(
+           headers=headers,
+           timeout=httpx2.Timeout(20.0, connect=8.0),
+    ) as http_client:
         async with streamable_http_client(
             MCP_URL,
             http_client=http_client,
